@@ -34,8 +34,8 @@ through diary research, interviews, and participatory design before evaluation.
 ## Privacy
 
 Do not enter names, diagnoses, contact details, or other sensitive personal
-information. Messages entered into the prototype are sent to the Gemini API to
-generate responses. This repository does not implement a research-data database
+information. Messages entered into the prototype are sent to OpenRouter and its selected
+model provider to generate responses. This repository does not implement a research-data database
 or informed-consent workflow and should not be used unchanged for a participant
 study.
 
@@ -68,7 +68,9 @@ python -m pip install -r requirements.txt
 Create `.streamlit/secrets.toml` locally:
 
 ```toml
-GEMINI_API_KEY = "your-api-key"
+AI_API_KEY = "your-openrouter-api-key"
+AI_BASE_URL = "https://openrouter.ai/api/v1"
+AI_MODEL = "openrouter/free"
 ```
 
 Do not commit this file. Then start the web app:
@@ -79,25 +81,26 @@ python -m streamlit run app.py
 
 ## Run the terminal version
 
-Set the API key for the current terminal session.
+Set your OpenRouter API key for the current terminal session. The terminal
+version defaults to the same `AI_BASE_URL` and `AI_MODEL` as the web app.
 
 Windows PowerShell:
 
 ```powershell
-$env:GEMINI_API_KEY = "your-api-key"
+$env:AI_API_KEY = "your-openrouter-api-key"
 python main.py
 ```
 
 macOS/Linux:
 
 ```bash
-export GEMINI_API_KEY="your-api-key"
+export AI_API_KEY="your-openrouter-api-key"
 python main.py
 ```
 
 ## Deployment
 
 The Streamlit Community Cloud entrypoint is `app.py`. Changes pushed to the
-configured GitHub branch are reflected in the deployed app. Store
-`GEMINI_API_KEY` in Streamlit Community Cloud's Secrets settings, never in this
-repository.
+configured GitHub branch are reflected in the deployed app. Copy the three TOML settings from the local setup section into your app's
+Secrets in Streamlit Community Cloud. Create a key at
+[openrouter.ai/keys](https://openrouter.ai/keys) and keep it in Secrets.

@@ -1,7 +1,7 @@
 import os
 
-from google import genai
-from google.genai import types
+from openrouter import DEFAULT_BASE_URL, DEFAULT_MODEL, request_reply
+from requests import RequestException
 
 
 BASE_SYSTEM = """You are a conversational research prototype that helps users
@@ -44,12 +44,12 @@ MODE_INSTRUCTIONS = {
 
 
 def main():
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = os.environ.get("AI_API_KEY")
+    base_url = os.environ.get("AI_BASE_URL") or DEFAULT_BASE_URL
+    model = os.environ.get("AI_MODEL") or DEFAULT_MODEL
 
     if not api_key:
-        raise RuntimeError(
-            "Please set the GEMINI_API_KEY environment variable."
-        )
+        raise RuntimeError("Please set the AI_API_KEY environment variable.")
 
     print("Choose a support style:")
     print("1. User-led")
@@ -61,19 +61,10 @@ def main():
     if choice not in MODE_INSTRUCTIONS:
         choice = "2"
 
-    client = genai.Client(api_key=api_key)
-
-    chat = client.chats.create(
-        model="gemini-2.5-flash-lite",
-        config=types.GenerateContentConfig(
-            system_instruction=(
-                BASE_SYSTEM
-                + "\n\nCurrent support style:\n"
-                + MODE_INSTRUCTIONS[choice]
-            ),
-            max_output_tokens=512,
-        ),
+    system_instruction = (
+        BASE_SYSTEM + "\n\nCurrent support style:\n" + MODE_INSTRUCTIONS[choice]
     )
+    history = []
 
     print("\nEveryday Task Link Explorer")
     print(
@@ -91,11 +82,18 @@ def main():
         if not user_input:
             continue
 
+        user_message = {"role": "user", "content": user_input}
         try:
-            response = chat.send_message(user_input)
-            print(f"\nExplorer: {response.text}\n")
-        except Exception:
+            assistant_text = request_reply(
+                api_key, base_url, model, system_instruction, [*history, user_message]
+            )
+        except (RequestException, ValueError):
             print("\nThe model could not respond. Please try again.\n")
+        else:
+            print(f"\nExplorer: {assistant_text}\n")
+            history.extend(
+                [user_message, {"role": "assistant", "content": assistant_text}]
+            )
 
 
 if __name__ == "__main__":
