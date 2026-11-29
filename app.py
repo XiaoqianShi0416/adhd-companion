@@ -1,8 +1,7 @@
 import os
 
 import streamlit as st
-from openrouter import DEFAULT_BASE_URL, DEFAULT_MODEL, request_reply
-from requests import RequestException
+from openrouter import DEFAULT_BASE_URL, DEFAULT_MODEL, OpenRouterError, request_reply
 
 
 BASE_SYSTEM = """You are a conversational research prototype that helps users
@@ -121,8 +120,8 @@ if user_input := st.chat_input(
                     system_instruction,
                     [*st.session_state.history, user_message],
                 )
-            except (RequestException, ValueError):
-                st.error("The model could not respond. Please try again.")
+            except OpenRouterError as exc:
+                st.error(str(exc))
             else:
                 st.write(assistant_text)
                 st.session_state.history.extend(

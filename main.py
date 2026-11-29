@@ -1,7 +1,6 @@
 import os
 
-from openrouter import DEFAULT_BASE_URL, DEFAULT_MODEL, request_reply
-from requests import RequestException
+from openrouter import DEFAULT_BASE_URL, DEFAULT_MODEL, OpenRouterError, request_reply
 
 
 BASE_SYSTEM = """You are a conversational research prototype that helps users
@@ -87,8 +86,8 @@ def main():
             assistant_text = request_reply(
                 api_key, base_url, model, system_instruction, [*history, user_message]
             )
-        except (RequestException, ValueError):
-            print("\nThe model could not respond. Please try again.\n")
+        except OpenRouterError as exc:
+            print(f"\n{exc}\n")
         else:
             print(f"\nExplorer: {assistant_text}\n")
             history.extend(
